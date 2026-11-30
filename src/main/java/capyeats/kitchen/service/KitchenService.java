@@ -8,12 +8,15 @@ import capyeats.user.service.UserService;
 import capyeats.web.dto.KitchenOwnerRequest;
 import capyeats.web.dto.KitchenSettingsRequest;
 import capyeats.web.dto.RegisterUserRequest;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -23,6 +26,8 @@ import java.util.stream.Collectors;
 
 @Service
 public class KitchenService {
+    public static final String FEATURED_KITCHENS_CACHE = "featuredKitchens";
+
     private static final String KITCHEN_OWNER_ROLE = "KITCHEN_OWNER";
 
     private final UserService userService;
@@ -34,6 +39,7 @@ public class KitchenService {
     }
 
     @Transactional
+    @CacheEvict(cacheNames = FEATURED_KITCHENS_CACHE, allEntries = true)
     public void registerKitchenOwner(KitchenOwnerRequest kitchenOwnerRequest) {
 
         RegisterUserRequest registerUserRequest = new RegisterUserRequest();
@@ -73,6 +79,7 @@ public class KitchenService {
     }
 
     @Transactional
+    @CacheEvict(cacheNames = FEATURED_KITCHENS_CACHE, allEntries = true)
     public void updateSettings(UUID ownerId, KitchenSettingsRequest request) {
         Kitchen kitchen = getKitchenByUserId(ownerId);
         String description = request.getDescription();
@@ -83,13 +90,20 @@ public class KitchenService {
         kitchen.setOpen(request.getOpen());
     }
 
-    public List<Kitchen> getNewestKitchens() {
-        return kitchenRepository.findTop6ByOrderByCreatedAtDesc();
+    @Cacheable(cacheNames = FEATURED_KITCHENS_CACHE, sync = true)
+    public List<KitchenCard> getNewestKitchens() {
+        return kitchenRepository.findTop6ByOrderByCreatedAtDesc().stream()
+                .map(kitchen -> new KitchenCard(kitchen.getId(), kitchen.getName(), kitchen.isOpen(),
+                        kitchen.getDeliveryTime(), kitchen.getDeliveryFee()))
+                .toList();
     }
 
     @Transactional(readOnly = true)
     public Map<UUID, String> getKitchenNames(List<UUID> kitchenIds) {
         return kitchenRepository.findAllById(kitchenIds).stream()
                 .collect(Collectors.toMap(Kitchen::getId, Kitchen::getName));
+    }
+
+    public record KitchenCard(UUID id, String name, boolean open, Integer deliveryTime, BigDecimal deliveryFee) {
     }
 }

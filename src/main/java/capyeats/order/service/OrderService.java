@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -74,5 +75,10 @@ public class OrderService {
 
     public int getNewOrdersCountByKitchenId(UUID kitchenId) {
         return orderRepository.countByKitchen_IdAndOrderStatus(kitchenId, OrderStatus.CREATED);
+    }
+
+    @Transactional
+    public int cancelStaleOrders(Instant cutoff) {
+        return orderRepository.cancelStaleOrders(cutoff);
     }
 }
