@@ -60,11 +60,6 @@ public class UserService implements UserDetailsService {
         return user;
     }
 
-
-    public Set<User> findAllByRole(UserRole role) {
-        return userRepository.findAllByRole(role);
-    }
-
     public User getUserById(UUID id) {
         return this.userRepository.findById(id).orElse(null);
     }

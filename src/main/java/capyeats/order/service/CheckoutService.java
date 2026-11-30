@@ -107,6 +107,7 @@ public class CheckoutService {
         orderItemRepository.saveAll(quote.items().stream()
                 .map(item -> OrderItem.builder()
                         .order(order)
+                        .menuItem(item.getMenuItem())
                         .name(item.getMenuItem().getName())
                         .unitPrice(item.getMenuItem().getPrice())
                         .quantity(item.getQuantity())

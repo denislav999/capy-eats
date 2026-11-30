@@ -57,13 +57,16 @@ public class MenuItemService {
     }
 
     @Transactional
-    public void deleteMenuItem(UUID kitchenId, UUID itemId) {
+    public boolean deleteMenuItem(UUID kitchenId, UUID itemId) {
         MenuItem item = getMenuItem(kitchenId, itemId);
-        if (orderItemRepository.existsByMenuItem_Id(itemId)) {
-            return;
+        if (orderItemRepository.existsByMenuItem_Id(itemId)
+                || orderItemRepository.existsByMenuItemIsNullAndOrder_Kitchen_IdAndNameAndCreatedAtGreaterThanEqual(
+                        kitchenId, item.getName(), item.getCreatedAt())) {
+            return false;
         }
 
         menuItemRepository.delete(item);
+        return true;
     }
 
     public int getActiveDishesCount(UUID kitchenId) {

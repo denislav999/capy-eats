@@ -14,7 +14,9 @@
     <header class="page-heading">
         <div><p class="eyebrow" th:text="${kitchen.name}"></p>
             <h1>Service board</h1></div>
-        <span class="badge available">Open for orders</span>
+        <span class="badge available" th:if="${kitchen.isOpen()}">Open for orders</span>
+        <span class="badge available" th:if="${!kitchen.isOpen()}">Closed</span>
+
     </header>
 
     <div class="overview-grid">
@@ -67,7 +69,7 @@
                 <p>Delivery time <span aria-hidden="true">·</span> <span
                         th:text="${kitchen.deliveryTime == null ? 'Unknown' : kitchen.deliveryTime + ' min'}">Unknown</span>
                 </p>
-                <a class="store-link" th:href="@{/img/kitchen-profile}">View kitchen profile <span
+                <a class="store-link" th:href="@{/kitchen-profile}">View kitchen profile <span
                         aria-hidden="true">→</span></a>
             </div>
         </aside>

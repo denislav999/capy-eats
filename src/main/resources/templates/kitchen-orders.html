@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Orders · Sofia Bowls · capyEats</title>
+    <title th:text="|Orders · ${kitchen.name} · capyEats|">Orders · capyEats</title>
     <link rel="stylesheet" href="/css/index.css">
     <link rel="stylesheet" href="/css/owner.css">
 </head>
@@ -14,8 +14,8 @@
         <header class="page-heading">
             <div><p class="eyebrow" th:text="|${kitchen.name}|"></p><h1>Orders</h1></div>
         </header>
-        <p class="note ticket-note">Sample tickets. Status changes apply only to this page.</p>
-        <div class="ticket-grid">
+        <p class="note" th:if="${#lists.isEmpty(orders)}">No orders yet.</p>
+        <div class="ticket-grid" th:unless="${#lists.isEmpty(orders)}">
             <article th:each="order : ${orders}" th:with="status=${order.orderStatus.name()}"
                      class="paper order-ticket" th:attr="aria-labelledby=|ticket-${order.id}|">
                 <header class="ticket-head">
@@ -35,6 +35,13 @@
                           th:classappend="${status == 'CREATED' ? 'fresh' : (status == 'PREPARING' ? 'progress' : (status == 'DELIVERED' ? 'available' : 'muted'))}"
                           th:text="${status == 'CREATED' ? 'New' : #strings.capitalize(#strings.toLowerCase(status))}"></span>
                 </header>
+                <dl class="detail-list">
+                    <div>
+                        <dt>Delivery address</dt>
+                        <dd th:text="${order.deliveryAddress == null or order.deliveryAddress.isBlank()
+                            ? 'No delivery address recorded' : order.deliveryAddress}"></dd>
+                    </div>
+                </dl>
                 <details open>
                     <summary>
                         <span>Order items</span>
@@ -70,6 +77,5 @@
 
         </div>
     </main>
-    <footer class="owner-shell preview-note">Owner preview · Sample kitchen data</footer>
 </body>
 </html>

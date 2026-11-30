@@ -90,9 +90,16 @@ public class KitchenOwnerController {
 
     @PostMapping("/kitchen-menu/{itemId}/delete")
     public String deleteMenuItem(@PathVariable("itemId") UUID itemId,
-                                 @AuthenticationPrincipal UserData userData) {
+                                 @AuthenticationPrincipal UserData userData,
+                                 RedirectAttributes redirectAttributes) {
         Kitchen kitchen = kitchenService.getKitchenByUserId(userData.getUserId());
-        menuItemService.deleteMenuItem(kitchen.getId(), itemId);
+
+        if (!menuItemService.deleteMenuItem(kitchen.getId(), itemId)) {
+            redirectAttributes.addFlashAttribute(
+                    "menuError",
+                    "This dish can’t be deleted because it appears in an existing order."
+            );
+        }
 
         return "redirect:/kitchen-menu";
     }

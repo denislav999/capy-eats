@@ -19,7 +19,7 @@
                th:text="${kitchen.description}"></p>
             <a class="dark-button" th:href="@{/kitchen-menu}">View menu <span aria-hidden="true">→</span></a>
         </div>
-        <img th:src="@{/img/default-kitchen-avatar.png}" width="1200" height="800">
+        <img th:src="@{/img/default-kitchen-avatar.png}" width="1254" height="1254" alt="">
     </header>
     <div class="profile-grid">
         <section class="paper info-card" aria-labelledby="service-title">
@@ -52,11 +52,12 @@
         <section class="paper info-card" aria-labelledby="owner-title">
             <div class="paper-head"><h2 id="owner-title">Kitchen owner</h2></div>
             <div class="owner-identity"
-                 th:with="fullName=${kitchen.owner.fullName},
-              name=${fullName != null and !fullName.isBlank() ? fullName.trim() : kitchen.owner.username},
-              parts=${name.split('\s+')}">
-                    <span aria-hidden="true"
-                          th:text="${(parts[0].substring(0, 1) + (parts.length > 1 ? parts[parts.length - 1].substring(0, 1) : '')).toUpperCase()}"></span>
+                 th:with="fullName=${kitchen.owner.fullName == null ? '' : kitchen.owner.fullName.trim().strip()},
+                          name=${fullName.isBlank() ? kitchen.owner.username.trim().strip() : fullName}">
+                <span aria-hidden="true" th:if="${!name.isBlank()}"
+                      th:with="parts=${name.split('\p{javaWhitespace}+')},
+                               first=${parts[0]}, last=${parts.length > 1 ? parts[parts.length - 1] : ''}"
+                      th:text="${(first.substring(0, first.offsetByCodePoints(0, 1)) + (last.isEmpty() ? '' : last.substring(0, last.offsetByCodePoints(0, 1)))).toUpperCase()}"></span>
                 <div>
                     <h3 th:text="${name}"></h3>
                     <p th:text="${kitchen.owner.email}"></p>
@@ -66,6 +67,5 @@
         </section>
     </div>
 </main>
-<footer class="owner-shell preview-note">Owner preview · Sample kitchen data</footer>
 </body>
 </html>
