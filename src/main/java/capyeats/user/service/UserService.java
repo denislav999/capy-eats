@@ -13,10 +13,13 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 public class UserService implements UserDetailsService {
@@ -62,6 +65,12 @@ public class UserService implements UserDetailsService {
 
     public User getUserById(UUID id) {
         return this.userRepository.findById(id).orElse(null);
+    }
+
+    @Transactional(readOnly = true)
+    public Map<UUID, String> getUsernames(List<UUID> userIds) {
+        return userRepository.findUsernamesByIdIn(userIds).stream()
+                .collect(Collectors.toMap(UserRepository.Username::getId, UserRepository.Username::getUsername));
     }
 
     @Override

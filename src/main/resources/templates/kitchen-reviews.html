@@ -20,7 +20,9 @@
     </header>
     <p class="paper info-card review-feedback" role="status" th:if="${reviewMessage}" th:text="${reviewMessage}"></p>
     <p class="paper info-card review-feedback note field-error" role="alert" th:if="${reviewError}" th:text="${reviewError}"></p>
-    <p class="paper info-card note" th:if="${#lists.isEmpty(reviews)}">No reviews yet.</p>
+    <p class="paper info-card review-feedback note field-error" role="alert" th:if="${reviewLoadError}"
+       th:text="${reviewLoadError}"></p>
+    <p class="paper info-card note" th:if="${reviews != null and #lists.isEmpty(reviews)}">No reviews yet.</p>
     <ul class="owner-review-list" th:unless="${#lists.isEmpty(reviews)}">
         <li class="paper info-card" th:each="review : ${reviews}">
             <div class="paper-head">
@@ -29,7 +31,8 @@
             </div>
             <p class="owner-review-comment" th:if="${review.comment != null and !review.comment.isBlank()}"
                th:text="${review.comment}"></p>
-            <form th:action="@{/kitchen-reviews/{id}/delete(id=${review.id})}" method="post">
+            <form th:action="@{/kitchen-reviews/{id}/delete(id=${review.id})}" method="post"
+                  onsubmit="return confirm('Delete this review?');">
                 <button class="secondary" type="submit" th:attr="aria-label=|Delete review by ${review.authorName}|">
                     Delete review
                 </button>

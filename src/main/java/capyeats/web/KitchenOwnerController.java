@@ -5,9 +5,11 @@ import capyeats.kitchen.service.KitchenService;
 import capyeats.menu.service.MenuItemService;
 import capyeats.order.model.OrderStatus;
 import capyeats.order.service.OrderService;
+import capyeats.review.KitchenReviewService;
 import capyeats.security.UserData;
 import capyeats.web.dto.KitchenSettingsRequest;
 import capyeats.web.dto.MenuItemRequest;
+import feign.FeignException;
 import jakarta.validation.Valid;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
@@ -23,11 +25,14 @@ public class KitchenOwnerController {
     private final KitchenService kitchenService;
     private final MenuItemService menuItemService;
     private final OrderService orderService;
+    private final KitchenReviewService kitchenReviewService;
 
-    public KitchenOwnerController(KitchenService kitchenService, MenuItemService menuItemService, OrderService orderService) {
+    public KitchenOwnerController(KitchenService kitchenService, MenuItemService menuItemService, OrderService orderService,
+                                  KitchenReviewService kitchenReviewService) {
         this.kitchenService = kitchenService;
         this.menuItemService = menuItemService;
         this.orderService = orderService;
+        this.kitchenReviewService = kitchenReviewService;
     }
 
     @GetMapping("/kitchen-overview")
@@ -170,6 +175,27 @@ public class KitchenOwnerController {
     public String kitchenReviews(@AuthenticationPrincipal UserData userData, Model model) {
         Kitchen kitchen = kitchenService.getKitchenByUserId(userData.getUserId());
         model.addAttribute("kitchen", kitchen);
+        try {
+            model.addAttribute("reviews", kitchenReviewService.getReviewsForKitchen(kitchen.getId()));
+        } catch (FeignException exception) {
+            model.addAttribute("reviewLoadError", "Could not load reviews. Try again later.");
+        }
         return "kitchen-reviews";
+    }
+
+    @PostMapping("/kitchen-reviews/{reviewId}/delete")
+    public String deleteKitchenReview(@PathVariable("reviewId") UUID reviewId,
+                                      @AuthenticationPrincipal UserData userData,
+                                      RedirectAttributes redirectAttributes) {
+        Kitchen kitchen = kitchenService.getKitchenByUserId(userData.getUserId());
+        try {
+            kitchenReviewService.deleteReviewByKitchen(kitchen.getId(), reviewId);
+            redirectAttributes.addFlashAttribute("reviewMessage", "Review deleted.");
+        } catch (FeignException.NotFound exception) {
+            redirectAttributes.addFlashAttribute("reviewError", "This review is no longer available.");
+        } catch (FeignException exception) {
+            redirectAttributes.addFlashAttribute("reviewError", "Could not delete the review. Try again later.");
+        }
+        return "redirect:/kitchen-reviews";
     }
 }

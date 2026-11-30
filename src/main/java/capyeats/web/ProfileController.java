@@ -8,6 +8,7 @@ import capyeats.user.model.User;
 import capyeats.user.service.UserService;
 import capyeats.web.dto.AddressRequest;
 import capyeats.web.dto.ProfileUpdateRequest;
+import capyeats.web.dto.WriteReviewRequest;
 import feign.FeignException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -20,6 +21,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.UUID;
 
@@ -204,6 +206,63 @@ public class ProfileController {
             model.addAttribute("reviewError", "Could not load your reviews. Try again later.");
         }
         return "profile-reviews";
+    }
+
+    @GetMapping("/reviews/{reviewId}/edit")
+    public String editReview(@PathVariable("reviewId") UUID reviewId,
+                             @AuthenticationPrincipal UserData userData, Model model,
+                             RedirectAttributes redirectAttributes) {
+        try {
+            var review = profileReviewService.findReview(userData.getUserId(), reviewId);
+            if (review.isPresent()) {
+                var existing = review.get();
+                model.addAttribute("reviewId", existing.id());
+                model.addAttribute("kitchenName", existing.kitchenName());
+                model.addAttribute("reviewForm", new WriteReviewRequest(existing.rating(), existing.comment()));
+                return "review-form";
+            }
+            redirectAttributes.addFlashAttribute("reviewError", "This review is no longer available.");
+        } catch (FeignException exception) {
+            redirectAttributes.addFlashAttribute("reviewError", "Could not load your review. Try again later.");
+        }
+        return "redirect:/profile/reviews";
+    }
+
+    @PostMapping("/reviews/{reviewId}")
+    public String updateReview(@PathVariable("reviewId") UUID reviewId,
+                               @Valid @ModelAttribute("reviewForm") WriteReviewRequest request,
+                               BindingResult bindingResult, @AuthenticationPrincipal UserData userData,
+                               Model model, RedirectAttributes redirectAttributes) {
+        model.addAttribute("reviewId", reviewId);
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("reviewError", bindingResult.getAllErrors().get(0).getDefaultMessage());
+            return "review-form";
+        }
+
+        try {
+            profileReviewService.updateReview(userData.getUserId(), reviewId, request.rating(), request.comment());
+            redirectAttributes.addFlashAttribute("reviewMessage", "Review updated.");
+        } catch (FeignException.NotFound exception) {
+            redirectAttributes.addFlashAttribute("reviewError", "This review is no longer available.");
+        } catch (FeignException exception) {
+            model.addAttribute("reviewError", "Could not save your review. Try again later.");
+            return "review-form";
+        }
+        return "redirect:/profile/reviews";
+    }
+
+    @PostMapping("/reviews/{reviewId}/delete")
+    public String deleteReview(@PathVariable("reviewId") UUID reviewId,
+                               @AuthenticationPrincipal UserData userData, RedirectAttributes redirectAttributes) {
+        try {
+            profileReviewService.deleteReview(userData.getUserId(), reviewId);
+            redirectAttributes.addFlashAttribute("reviewMessage", "Review deleted.");
+        } catch (FeignException.NotFound exception) {
+            redirectAttributes.addFlashAttribute("reviewError", "This review is no longer available.");
+        } catch (FeignException exception) {
+            redirectAttributes.addFlashAttribute("reviewError", "Could not delete your review. Try again later.");
+        }
+        return "redirect:/profile/reviews";
     }
 
 }

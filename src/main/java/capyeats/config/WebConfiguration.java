@@ -21,7 +21,7 @@ public class WebConfiguration implements WebMvcConfigurer {
                 .requestMatchers("/","/login","/signup","/signup-kitchen","/terms","/support","/resources"
                 , "/privacy","/press", "/partner", "/about", "/cookies", "/careers", "/img/**").permitAll()
                 .requestMatchers("/kitchen-overview", "/kitchen-menu", "/kitchen-menu/**", "/kitchen-orders","/kitchen-orders/**",
-                        "/kitchen-profile", "/kitchen-settings").hasRole("KITCHEN_OWNER")
+                        "/kitchen-profile", "/kitchen-settings", "/kitchen-reviews", "/kitchen-reviews/**").hasRole("KITCHEN_OWNER")
                 .requestMatchers("/home", "/kitchens/**", "/cart", "/cart/**", "/checkout", "/checkout/**",
                         "/profile/addresses", "/profile/addresses/**", "/profile/reviews", "/profile/reviews/**",
                         "/profile/payments", "/profile/orders", "/profile/settings").hasAnyRole("USER", "ADMIN")

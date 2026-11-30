@@ -58,7 +58,9 @@
             <h2 class="section-title" id="reviews-title">Reviews</h2>
             <a class="btn shop-add" th:href="@{/kitchens/{id}/reviews/new(id=${kitchen.id})}">Write a review</a>
         </div>
-        <p class="shop-empty" th:if="${#lists.isEmpty(reviews)}">No reviews yet.</p>
+        <p class="shop-message" role="status" th:if="${reviewMessage}" th:text="${reviewMessage}"></p>
+        <p class="shop-message shop-message-error" role="alert" th:if="${reviewError}" th:text="${reviewError}"></p>
+        <p class="shop-empty" th:if="${reviews != null and #lists.isEmpty(reviews)}">No reviews yet.</p>
         <ul class="shop-items" th:unless="${#lists.isEmpty(reviews)}">
             <li class="shop-item shop-review" th:each="review : ${reviews}">
                 <div class="shop-review-header">

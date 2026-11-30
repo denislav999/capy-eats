@@ -9,7 +9,10 @@
 </head>
 <body class="shop-browse">
 <header th:replace="~{fragments/fragments :: customer-header(false)}"></header>
-<main class="container shop-page" th:with="editing=${reviewId != null}">
+<main class="container shop-page"
+      th:with="editing=${reviewId != null},
+               selectedRating=${reviewForm != null ? reviewForm.rating : rating},
+               reviewComment=${reviewForm != null ? reviewForm.comment : comment}">
     <a class="shop-back" th:href="${editing} ? @{/profile/reviews} : @{/kitchens/{id}#reviews(id=${kitchenId})}"
        th:text="${editing ? 'Back to my reviews' : 'Back to kitchen'}"></a>
     <section class="shop-section" aria-labelledby="review-title">
@@ -22,12 +25,12 @@
                th:text="${reviewError}"></p>
             <label for="rating">Rating</label>
             <select id="rating" name="rating" required>
-                <option value="" disabled th:selected="${rating == null}">Choose a rating</option>
+                <option value="" disabled th:selected="${selectedRating == null}">Choose a rating</option>
                 <option th:each="score : ${#numbers.sequence(5, 1)}" th:value="${score}"
-                        th:selected="${score == rating}" th:text="|${score} out of 5|"></option>
+                        th:selected="${score == selectedRating}" th:text="|${score} out of 5|"></option>
             </select>
             <label for="comment">Comment <span>(optional)</span></label>
-            <textarea id="comment" name="comment" rows="5" maxlength="500" th:text="${comment}"></textarea>
+            <textarea id="comment" name="comment" rows="5" maxlength="500" th:text="${reviewComment}"></textarea>
             <button class="btn shop-add" type="submit" th:text="${editing ? 'Save changes' : 'Post review'}"></button>
         </form>
     </section>
