@@ -2,12 +2,13 @@ package capyeats.web;
 
 import capyeats.address.service.AddressService;
 import capyeats.order.service.OrderService;
-import capyeats.review.service.ReviewService;
+import capyeats.review.ProfileReviewService;
 import capyeats.security.UserData;
 import capyeats.user.model.User;
 import capyeats.user.service.UserService;
 import capyeats.web.dto.AddressRequest;
 import capyeats.web.dto.ProfileUpdateRequest;
+import feign.FeignException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -27,14 +28,15 @@ import java.util.UUID;
 public class ProfileController {
 
     private final OrderService orderService;
-    private final ReviewService reviewService;
+    private final ProfileReviewService profileReviewService;
     private final AddressService addressService;
     private final UserService userService;
 
     @Autowired
-    public ProfileController(OrderService orderService, ReviewService reviewService, AddressService addressService, UserService userService) {
+    public ProfileController(OrderService orderService, ProfileReviewService profileReviewService,
+                             AddressService addressService, UserService userService) {
         this.orderService = orderService;
-        this.reviewService = reviewService;
+        this.profileReviewService = profileReviewService;
         this.addressService = addressService;
         this.userService = userService;
     }
@@ -53,12 +55,6 @@ public class ProfileController {
         return "profile";
     }
 
-    private void addProfileStats(UUID userId, Model model) {
-        model.addAttribute("activePage", "profile");
-        model.addAttribute("totalReviews", reviewService.getReviewsByUser(userId).size());
-        model.addAttribute("totalOrders", orderService.getAllOrders(userId));
-        model.addAttribute("totalSpend", orderService.getTotalPrice(userId));
-    }
 
     @PostMapping
     public String profile(@AuthenticationPrincipal UserData userData,
@@ -173,13 +169,41 @@ public class ProfileController {
         model.addAttribute("orders", orderService.getOrdersByUserId(userData.getUserId()));
         return "orders";
     }
+
+    //not used for now
     @GetMapping("/payments")
     public String payments() {
         return "redirect:/profile";
     }
+
     @GetMapping("/settings")
     public String settings(Model model) {
         model.addAttribute("activePage", "settings");
         return "settings";
     }
+
+    private void addProfileStats(UUID userId, Model model) {
+        model.addAttribute("activePage", "profile");
+        model.addAttribute("totalOrders", orderService.getAllOrders(userId));
+        model.addAttribute("totalSpend", orderService.getTotalPrice(userId));
+
+        try {
+            model.addAttribute("totalReviews", profileReviewService.countReviews(userId));
+        } catch (FeignException exception) {
+            model.addAttribute("totalReviews", "Unavailable");
+        }
+    }
+
+    @GetMapping("/reviews")
+    public String reviews(@AuthenticationPrincipal UserData userData, Model model) {
+        model.addAttribute("activePage", "reviews");
+
+        try {
+            model.addAttribute("myReviews", profileReviewService.getMyReviews(userData.getUserId()));
+        } catch (FeignException exception) {
+            model.addAttribute("reviewError", "Could not load your reviews. Try again later.");
+        }
+        return "profile-reviews";
+    }
+
 }

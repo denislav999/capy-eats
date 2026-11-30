@@ -15,8 +15,10 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 
 @Service
@@ -83,5 +85,11 @@ public class KitchenService {
 
     public List<Kitchen> getNewestKitchens() {
         return kitchenRepository.findTop6ByOrderByCreatedAtDesc();
+    }
+
+    @Transactional(readOnly = true)
+    public Map<UUID, String> getKitchenNames(List<UUID> kitchenIds) {
+        return kitchenRepository.findAllById(kitchenIds).stream()
+                .collect(Collectors.toMap(Kitchen::getId, Kitchen::getName));
     }
 }

@@ -335,6 +335,48 @@
     color: var(--dark);
 }
 
+.profile-review-list {
+    display: grid;
+    gap: 12px;
+    list-style: none;
+}
+
+.profile-review {
+    padding: 16px;
+    border-radius: 12px;
+    background: #f8f7f5;
+    overflow-wrap: anywhere;
+}
+
+.profile-review-heading,
+.profile-review-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 12px;
+}
+
+.profile-review-heading {
+    justify-content: space-between;
+}
+
+.profile-review-heading h2 {
+    font-size: 1rem;
+}
+
+.profile-review-comment {
+    margin-top: 8px;
+    white-space: pre-wrap;
+}
+
+.profile-review-actions {
+    margin-top: 8px;
+}
+
+.profile-review-feedback {
+    margin-bottom: 12px;
+}
+
 .btn-add {
     background: #fef5f2;
     border: none;

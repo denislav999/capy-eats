@@ -165,4 +165,11 @@ public class KitchenOwnerController {
         redirectAttributes.addFlashAttribute("settingsMessage", "Kitchen settings saved.");
         return "redirect:/kitchen-settings";
     }
+
+    @GetMapping("/kitchen-reviews")
+    public String kitchenReviews(@AuthenticationPrincipal UserData userData, Model model) {
+        Kitchen kitchen = kitchenService.getKitchenByUserId(userData.getUserId());
+        model.addAttribute("kitchen", kitchen);
+        return "kitchen-reviews";
+    }
 }

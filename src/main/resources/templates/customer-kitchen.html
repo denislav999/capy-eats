@@ -52,6 +52,27 @@
             </li>
         </ul>
     </section>
+
+    <section class="shop-section" id="reviews" aria-labelledby="reviews-title">
+        <div class="shop-review-header">
+            <h2 class="section-title" id="reviews-title">Reviews</h2>
+            <a class="btn shop-add" th:href="@{/kitchens/{id}/reviews/new(id=${kitchen.id})}">Write a review</a>
+        </div>
+        <p class="shop-empty" th:if="${#lists.isEmpty(reviews)}">No reviews yet.</p>
+        <ul class="shop-items" th:unless="${#lists.isEmpty(reviews)}">
+            <li class="shop-item shop-review" th:each="review : ${reviews}">
+                <div class="shop-review-header">
+                    <h3 th:text="${review.authorName}">Customer</h3>
+                    <p class="shop-review-score">
+                        <span aria-hidden="true">★</span>
+                        <span th:text="|${review.rating} out of 5|"></span>
+                    </p>
+                </div>
+                <p class="shop-review-comment" th:if="${review.comment != null and !review.comment.isBlank()}"
+                   th:text="${review.comment}"></p>
+            </li>
+        </ul>
+    </section>
 </main>
 </body>
 </html>

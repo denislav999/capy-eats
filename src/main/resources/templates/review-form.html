@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${reviewId == null ? 'Write a review · capyEats' : 'Edit review · capyEats'}">Review · capyEats</title>
+    <link rel="stylesheet" th:href="@{/css/index.css}">
+    <link rel="stylesheet" th:href="@{/css/customer-shop.css}">
+</head>
+<body class="shop-browse">
+<header th:replace="~{fragments/fragments :: customer-header(false)}"></header>
+<main class="container shop-page" th:with="editing=${reviewId != null}">
+    <a class="shop-back" th:href="${editing} ? @{/profile/reviews} : @{/kitchens/{id}#reviews(id=${kitchenId})}"
+       th:text="${editing ? 'Back to my reviews' : 'Back to kitchen'}"></a>
+    <section class="shop-section" aria-labelledby="review-title">
+        <h1 class="section-title" id="review-title" th:text="${editing ? 'Edit review' : 'Write a review'}"></h1>
+        <form class="shop-checkout-panel shop-review-form"
+              th:action="${editing} ? @{/profile/reviews/{id}(id=${reviewId})} : @{/kitchens/{id}/reviews(id=${kitchenId})}"
+              method="post">
+            <p class="shop-review-kitchen" th:if="${kitchenName}" th:text="${kitchenName}"></p>
+            <p class="shop-message shop-message-error" role="alert" th:if="${reviewError}"
+               th:text="${reviewError}"></p>
+            <label for="rating">Rating</label>
+            <select id="rating" name="rating" required>
+                <option value="" disabled th:selected="${rating == null}">Choose a rating</option>
+                <option th:each="score : ${#numbers.sequence(5, 1)}" th:value="${score}"
+                        th:selected="${score == rating}" th:text="|${score} out of 5|"></option>
+            </select>
+            <label for="comment">Comment <span>(optional)</span></label>
+            <textarea id="comment" name="comment" rows="5" maxlength="500" th:text="${comment}"></textarea>
+            <button class="btn shop-add" type="submit" th:text="${editing ? 'Save changes' : 'Post review'}"></button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

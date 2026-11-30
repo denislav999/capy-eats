@@ -91,6 +91,10 @@ h3 { font-size: 1.02rem; }
 .detail-list dd { font-weight: 600; }
 .owner-identity { display: flex; align-items: center; gap: 12px; margin: 24px 0; }
 .owner-identity > span { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #ffe3ce; color: var(--rust); font-weight: 700; }
+.owner-review-list { display: grid; gap: 12px; margin: 0 0 24px; padding: 0; list-style: none; }
+.owner-review-list h2 { font-size: 1.15rem; }
+.owner-review-comment { margin: 0 0 16px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.review-feedback { margin-bottom: 12px; }
 
 @media (max-width: 930px) {
     .masthead { display: grid; grid-template-columns: 1fr auto; gap: 0; padding-top: 9px; }

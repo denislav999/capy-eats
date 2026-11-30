@@ -76,6 +76,9 @@
         <a sec:authorize="hasRole('KITCHEN_OWNER')" th:href="@{/kitchen-overview}" class="nav-item">Back to my kitchen</a>
         <a sec:authorize="hasAnyRole('USER','ADMIN')" th:href="@{/profile/addresses}" class="nav-item"
            th:classappend="${activePage == 'addresses'} ? ' active'">Addresses</a>
+        <a sec:authorize="hasAnyRole('USER','ADMIN')" th:href="@{/profile/reviews}" class="nav-item"
+           th:classappend="${activePage == 'reviews'} ? 'active'"
+           th:attr="aria-current=${activePage == 'reviews' ? 'page' : null}">My Reviews</a>
         <a sec:authorize="hasAnyRole('USER','ADMIN')" th:href="@{/profile/orders}" class="nav-item"
            th:classappend="${activePage == 'orders'} ? ' active'">Orders</a>
         <a sec:authorize="hasAnyRole('USER','ADMIN')" th:href="@{/profile/settings}" class="nav-item"
@@ -95,6 +98,7 @@
             <a th:href="@{/kitchen-orders}" th:attr="aria-current=${activePage == 'orders' ? 'page' : null}">Orders</a>
             <a th:href="@{/kitchen-menu}"th:attr="aria-current=${activePage == 'menu' ? 'page' : null}">Menu</a>
             <a th:href="@{/kitchen-profile}"th:attr="aria-current=${activePage == 'profile' ? 'page' : null}">Kitchen Profile</a>
+            <a th:href="@{/kitchen-reviews}" th:attr="aria-current=${activePage == 'reviews' ? 'page' : null}">Reviews</a>
             <a th:href="@{/kitchen-settings}"th:attr="aria-current=${activePage == 'settings' ? 'page' : null}">Settings</a>
         </nav>
         <nav class="account-nav" aria-label="Account">

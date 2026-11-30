@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|Reviews · ${kitchen.name} · capyEats|">Reviews · capyEats</title>
+    <link rel="stylesheet" th:href="@{/css/index.css}">
+    <link rel="stylesheet" th:href="@{/css/owner.css}">
+</head>
+<body>
+<a class="skip-link" href="#workspace">Skip to workspace</a>
+<div th:replace="~{fragments/fragments :: kitchen-header('reviews')}"></div>
+<main id="workspace" class="owner-shell" tabindex="-1">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow" th:text="${kitchen.name}"></p>
+            <h1>Reviews</h1>
+        </div>
+        <a class="secondary" th:href="@{/kitchen-profile}"><span aria-hidden="true">←</span> Kitchen profile</a>
+    </header>
+    <p class="paper info-card review-feedback" role="status" th:if="${reviewMessage}" th:text="${reviewMessage}"></p>
+    <p class="paper info-card review-feedback note field-error" role="alert" th:if="${reviewError}" th:text="${reviewError}"></p>
+    <p class="paper info-card note" th:if="${#lists.isEmpty(reviews)}">No reviews yet.</p>
+    <ul class="owner-review-list" th:unless="${#lists.isEmpty(reviews)}">
+        <li class="paper info-card" th:each="review : ${reviews}">
+            <div class="paper-head">
+                <h2 th:text="${review.authorName}"></h2>
+                <span class="badge fresh" th:text="|Rating: ${review.rating} out of 5|"></span>
+            </div>
+            <p class="owner-review-comment" th:if="${review.comment != null and !review.comment.isBlank()}"
+               th:text="${review.comment}"></p>
+            <form th:action="@{/kitchen-reviews/{id}/delete(id=${review.id})}" method="post">
+                <button class="secondary" type="submit" th:attr="aria-label=|Delete review by ${review.authorName}|">
+                    Delete review
+                </button>
+            </form>
+        </li>
+    </ul>
+</main>
+</body>
+</html>

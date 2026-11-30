@@ -154,6 +154,64 @@
     font-weight: 700;
 }
 
+.shop-review {
+    display: grid;
+    justify-content: stretch;
+    gap: 8px;
+}
+
+.shop-review-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4px 16px;
+}
+
+.shop-review-score {
+    color: #7c361c;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.shop-review-comment {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.shop-review-form {
+    display: grid;
+    max-width: 36rem;
+    gap: 10px;
+    background: var(--white);
+}
+
+.shop-review-kitchen, .shop-review-form label {
+    font-weight: 700;
+}
+
+.shop-review-form label span {
+    font-weight: 400;
+}
+
+.shop-review-form select, .shop-review-form textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #d5bfb0;
+    border-radius: 8px;
+    font: inherit;
+    color: inherit;
+}
+
+.shop-review-form textarea {
+    resize: vertical;
+}
+
+.shop-review-form .shop-add {
+    justify-self: start;
+    margin-top: 6px;
+}
+
 .shop-add {
     color: var(--white);
     background: #aa4016;

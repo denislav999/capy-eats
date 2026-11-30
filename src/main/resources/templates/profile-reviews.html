@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Reviews - capyEats</title>
+    <link rel="stylesheet" th:href="@{/css/index.css}">
+    <link rel="stylesheet" th:href="@{/css/profile.css}">
+</head>
+<body>
+<header class="app-header">
+    <div class="container">
+        <a th:href="@{/home}" class="logo">capyEats</a>
+    </div>
+</header>
+
+<main class="profile-main">
+    <div class="container">
+        <div class="profile-wrapper">
+            <div th:replace="~{fragments/fragments :: profile-sidebar}"></div>
+
+            <div class="profile-content">
+                <div class="content-header">
+                    <h1>My Reviews</h1>
+                </div>
+                <div class="section-card">
+                    <p class="profile-review-feedback" th:if="${reviewMessage}" th:text="${reviewMessage}" role="status"></p>
+                    <p class="profile-review-feedback profile-field-error" th:if="${reviewError}"
+                       th:text="${reviewError}" role="alert"></p>
+                    <p th:if="${myReviews != null and #lists.isEmpty(myReviews)}">You haven’t written any reviews yet.</p>
+                    <ul class="profile-review-list" th:unless="${#lists.isEmpty(myReviews)}">
+                        <li class="profile-review" th:each="review : ${myReviews}">
+                            <div class="profile-review-heading">
+                                <h2 th:text="${review.kitchenName}"></h2>
+                                <p th:text="|${review.rating} out of 5|"></p>
+                            </div>
+                            <p class="profile-review-comment" th:if="${review.comment != null and !review.comment.isBlank()}"
+                               th:text="${review.comment}"></p>
+                            <div class="profile-review-actions">
+                                <a class="action-btn" th:href="@{/profile/reviews/{id}/edit(id=${review.id})}"
+                                   th:aria-label="|Edit your review of ${review.kitchenName}|">Edit</a>
+                                <form method="post" th:action="@{/profile/reviews/{id}/delete(id=${review.id})}"
+                                      onsubmit="return confirm('Delete this review?');">
+                                    <button type="submit" class="action-btn delete"
+                                            th:aria-label="|Delete your review of ${review.kitchenName}|">Delete</button>
+                                </form>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>
