@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|${error ?: 'Request error'} · capyEats|">Request error · capyEats</title>
+    <link rel="stylesheet" th:href="@{/css/index.css}">
+</head>
+<body>
+<header class="header">
+    <div class="container">
+        <a class="logo" th:href="@{/}">capyEats</a>
+    </div>
+</header>
+<main class="hero">
+    <div class="container">
+        <div class="hero-content">
+            <h1 class="hero-title" th:text="${error ?: 'Request error'}">Request error</h1>
+            <p class="hero-description"
+               th:text="${errorDetail ?: (status == 404 ? 'The page you requested could not be found.' : 'Try again from the home page.')}">
+                Try again from the home page.
+            </p>
+            <a class="btn btn-secondary" th:href="@{/}">Back to home</a>
+        </div>
+    </div>
+</main>
+</body>
+</html>

@@ -92,6 +92,7 @@ public class UserService implements UserDetailsService {
                 .orElse(true);
     }
 
+    @Transactional
     public void updateProfile(UUID userId, ProfileUpdateRequest request) {
         User user = userRepository.findById(userId).orElse(null);
         if (user == null) {

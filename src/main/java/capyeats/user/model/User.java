@@ -5,6 +5,7 @@ import capyeats.common.BaseEntity;
 import capyeats.order.model.Order;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.DynamicUpdate;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -15,6 +16,7 @@ import java.util.Set;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
+@DynamicUpdate
 @Table(name = "users")
 public class User extends BaseEntity {
     @Column(unique = true, nullable = false)

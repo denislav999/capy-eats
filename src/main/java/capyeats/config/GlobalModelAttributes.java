@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
 
-@ControllerAdvice
+@ControllerAdvice(basePackages = "capyeats.web")
 public class GlobalModelAttributes {
 
     private final UserService userService;

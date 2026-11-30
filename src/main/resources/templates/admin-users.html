@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage user roles - capyEats</title>
+    <link rel="stylesheet" th:href="@{/css/index.css}">
+    <link rel="stylesheet" th:href="@{/css/profile.css}">
+</head>
+<body>
+<header th:replace="~{fragments/fragments :: customer-header(false)}"></header>
+
+<main class="profile-main">
+    <div class="container profile-wrapper">
+        <aside th:replace="~{fragments/fragments :: profile-sidebar}"></aside>
+        <div class="profile-content">
+            <div class="content-header">
+                <h1>Manage user roles</h1>
+            </div>
+            <p class="section-card" th:if="${roleMessage}" th:text="${roleMessage}" role="status"></p>
+            <ul class="admin-accounts">
+                <li class="section-card admin-account" th:each="account : ${accounts}"
+                    th:with="role=${account.role.name()}">
+                    <div>
+                        <h2 th:text="${account.username}"></h2>
+                        <p th:switch="${role}">
+                            <span th:case="'USER'">Customer</span>
+                            <span th:case="'ADMIN'">Admin</span>
+                            <span th:case="'KITCHEN_OWNER'">Kitchen owner</span>
+                        </p>
+                    </div>
+                    <span th:if="${account.id == adminId}">Your account</span>
+                    <form th:if="${account.id != adminId and role != 'KITCHEN_OWNER'}"
+                          th:action="@{/admin/users/{id}/role(id=${account.id})}" method="post">
+                        <button class="btn-add" type="submit" name="role"
+                                th:value="${role == 'USER' ? 'ADMIN' : 'USER'}"
+                                th:text="${role == 'USER' ? 'Make admin' : 'Make customer'}"
+                                th:aria-label="${role == 'USER' ? 'Make ' + account.username + ' an admin' : 'Make ' + account.username + ' a customer'}"></button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+</main>
+</body>
+</html>

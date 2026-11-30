@@ -5,12 +5,14 @@ import capyeats.address.repository.AddressRepository;
 import capyeats.user.model.User;
 import capyeats.user.repository.UserRepository;
 import capyeats.web.dto.AddressRequest;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 import java.util.UUID;
 
+@Slf4j
 @Service
 public class AddressService {
 
@@ -36,7 +38,8 @@ public class AddressService {
                 .apartment(request.getApartment())
                 .build();
 
-        addressRepository.save(address);
+        Address savedAddress = addressRepository.save(address);
+        log.info("Created delivery address {}", savedAddress.getId());
     }
 
 

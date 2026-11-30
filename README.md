@@ -1,6 +1,6 @@
 # Capy Eats
 
-Capy Eats is a food-ordering web application built for the SoftUni Spring Fundamentals individual project. Customers can order from a kitchen and pay on delivery. Kitchen owners manage their menus and process incoming orders from a separate dashboard.
+Capy Eats is a food-ordering application for the SoftUni Spring Advanced individual project. Customers order food for cash on delivery and review kitchens. Kitchen owners manage menus, incoming orders, and reviews.
 
 ## Features
 
@@ -11,21 +11,25 @@ Capy Eats is a food-ordering web application built for the SoftUni Spring Fundam
 | Create, edit, and delete saved delivery addresses | View incoming orders and their item quantities and totals |
 | Place cash-on-delivery orders and view order history | Mark a new order as preparing or canceled |
 | Edit personal information and view total spending | Confirm delivery and record cash collection |
+| Create, edit, and delete their own kitchen reviews | View and delete reviews for their kitchen |
 
-An order starts as **New**. The kitchen can move it to **Preparing** or **Canceled**. Once preparation starts, the next status is **Delivered**. Confirming delivery also records the cash payment. Customer spending totals include delivered cash orders with a recorded payment.
+An order starts as **New**. The kitchen can move it to **Preparing** or **Canceled**. Once preparation starts, the next status is **Delivered**. Confirming delivery records the cash payment. Customer spending totals include delivered cash orders with a recorded payment. Admins can manage customer roles from **Profile → Manage users**.
 
 ## Tech stack
 
 - **Java 17** and **Maven**
-- **Spring Boot 3.4.0**, Spring MVC, Spring Security, and Bean Validation
+- **Spring Boot 3.4.0**, Spring MVC, Spring Security, and Bean Validation in the main app
 - **Thymeleaf**, HTML, CSS, and JavaScript
 - **Spring Data JPA**, Hibernate, and **MySQL**
+- **Spring Cloud OpenFeign**, Spring Cache, and Spring Scheduling
 
-Capy Eats runs as a single Spring Boot application. MVC controllers handle requests and render Thymeleaf templates. Services implement the business rules, and JPA repositories manage persistence. Spring Security provides session-based authentication and role checks. Passwords are hashed with BCrypt, and entities use UUID primary keys.
+The main app serves the Thymeleaf pages, handles authentication, and owns kitchen, menu, address, and order data. The [Capy Eats reviews service](https://github.com/denislav999/capy-eats-reviews) runs independently and owns review data. Both applications have separate MySQL databases and UUID primary keys. The main app hashes passwords with BCrypt.
 
 ## Integrations
 
-The application connects to MySQL through MySQL Connector/J. Checkout uses cash on delivery. Running the application requires no payment provider account or payment API keys.
+The main app uses Feign to create, read, edit, and delete reviews over the reviews service's REST API. It resolves the author's current username and the kitchen's current name from its own database. Checkout uses cash on delivery.
+
+The main app shares one featured-kitchen cache across Home requests. Kitchen registration and settings changes invalidate the cache after commit, and a fixed-delay job warms it every five minutes. A cron job runs daily at 03:00 Sofia time and cancels New orders more than 24 hours old. Configure the jobs with `kitchens.featured.refresh-delay` and `orders.stale-cancellation.cron`.
 
 ## Run locally
 
@@ -33,33 +37,47 @@ The application connects to MySQL through MySQL Connector/J. Checkout uses cash 
 
 - JDK 17 or newer
 - Maven
-- A running MySQL server and a database user with permission to create and update tables in the application schema
+- A running MySQL server and database credentials with permission to create and update tables in the two schemas
 
 ### Setup
 
-1. Clone the repository.
+1. Clone both repositories into the same parent directory.
 
    ```bash
    git clone https://github.com/denislav999/capy-eats.git
-   cd capy-eats
+   git clone https://github.com/denislav999/capy-eats-reviews.git
    ```
 
-2. Create a MySQL schema using the MySQL client or your database IDE.
+2. Create separate MySQL schemas using the MySQL client or your database IDE.
 
    ```sql
    CREATE DATABASE IF NOT EXISTS capy_eats_softuni CHARACTER SET utf8mb4;
+   CREATE DATABASE IF NOT EXISTS `capy-eats-reviews` CHARACTER SET utf8mb4;
    ```
 
-3. Set the datasource environment variables in the shell where you will start the app. Use your own MySQL credentials.
+3. Start the reviews service in one terminal. Use your own MySQL credentials.
 
    ```bash
-   export SPRING_DATASOURCE_URL='jdbc:mysql://localhost:3306/capy_eats_softuni'
+   cd capy-eats-reviews
+   export SPRING_DATASOURCE_URL='jdbc:mysql://localhost:3306/capy-eats-reviews'
    export SPRING_DATASOURCE_USERNAME='your_mysql_user'
    export SPRING_DATASOURCE_PASSWORD='your_mysql_password'
    mvn spring-boot:run
    ```
 
-4. Open [http://localhost:8080](http://localhost:8080). Hibernate creates the tables in a fresh schema. Create the demo accounts using the signup pages.
+4. Start Capy Eats in another terminal.
+
+   ```bash
+   cd capy-eats
+   export SPRING_DATASOURCE_URL='jdbc:mysql://localhost:3306/capy_eats_softuni'
+   export SPRING_DATASOURCE_USERNAME='your_mysql_user'
+   export SPRING_DATASOURCE_PASSWORD='your_mysql_password'
+   export REVIEWS_SERVICE_URL='http://localhost:8081'
+   mvn spring-boot:run
+   ```
+
+5. Open [Capy Eats on port 8080](http://localhost:8080). The reviews API runs on port 8081. Hibernate creates the tables in the two fresh schemas.
+6. To seed the first admin, register a customer, stop the main app, and restart it with `CAPYEATS_ADMIN_USERNAME` set to that username. Once the account has been promoted, remove the setting and sign in again.
 
 For a clean evaluation run, use a fresh schema. An older development schema may still have a MySQL `order_status` enum that predates `DELIVERED`.
 
@@ -69,3 +87,6 @@ For a clean evaluation run, use a fresh schema. An older development schema may 
 2. **Customer.** Register a separate account at `/signup` and sign in. Save a delivery address in **Profile → Addresses**, open the kitchen from the home page, and add an available dish to the cart. Complete checkout with **Cash on delivery** and check **Order History** for the new order.
 3. **Kitchen owner.** Open **Kitchen Orders**. Find the order and save **Preparing**, then save **Delivered · cash collected**.
 4. **Customer.** Reload **Order History** to see **Delivered**, then open **Profile** to confirm the amount appears in **Total Spent**.
+5. **Customer.** Open a kitchen, post a review, and verify it appears below the menu. Use **Profile → My Reviews** to edit or delete it.
+6. **Kitchen owner.** Open **Reviews** in the kitchen workspace to view and delete reviews for your kitchen.
+7. **Admin.** Open **Manage users**, change another customer's role, and have that user sign in again to see their new permissions.

@@ -83,6 +83,9 @@
            th:classappend="${activePage == 'orders'} ? ' active'">Orders</a>
         <a sec:authorize="hasAnyRole('USER','ADMIN')" th:href="@{/profile/settings}" class="nav-item"
            th:classappend="${activePage == 'settings'} ? ' active'">Settings</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/users}" class="nav-item"
+           th:classappend="${activePage == 'admin-users'} ? ' active'"
+           th:attr="aria-current=${activePage == 'admin-users' ? 'page' : null}">Manage users</a>
     </nav>
 
     <button class="logout-btn" onclick="if(confirm('Are you sure you want to logout?')) window.location.href='/logout';">

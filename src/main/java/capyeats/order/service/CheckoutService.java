@@ -16,6 +16,7 @@ import capyeats.order.model.PaymentStatus;
 import capyeats.order.repository.OrderItemRepository;
 import capyeats.order.repository.OrderRepository;
 import capyeats.user.repository.UserRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -28,6 +29,7 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 public class CheckoutService {
     private final KitchenRepository kitchenRepository;
@@ -114,6 +116,7 @@ public class CheckoutService {
                         .totalPrice(item.getTotalPrice())
                         .build())
                 .toList());
+        log.info("Creating cash-on-delivery order {} for kitchen {}", order.getId(), quote.kitchen().getId());
         return order;
     }
 

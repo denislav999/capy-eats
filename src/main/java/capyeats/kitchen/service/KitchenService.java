@@ -1,5 +1,6 @@
 package capyeats.kitchen.service;
 
+import capyeats.kitchen.exception.KitchenNotFoundException;
 import capyeats.kitchen.model.Kitchen;
 import capyeats.kitchen.repository.KitchenRepository;
 import capyeats.user.model.User;
@@ -10,11 +11,9 @@ import capyeats.web.dto.KitchenSettingsRequest;
 import capyeats.web.dto.RegisterUserRequest;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -62,12 +61,12 @@ public class KitchenService {
     }
 
     public Kitchen getKitchenByUserId(UUID userId) {
-        return kitchenRepository.findByOwner_Id(userId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Kitchen not found"));
+        return kitchenRepository.findByOwner_Id(userId).orElseThrow(KitchenNotFoundException::new);
     }
 
     public Kitchen getKitchenById(UUID kitchenId) {
         return kitchenRepository.findById(kitchenId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Kitchen not found"));
+                .orElseThrow(KitchenNotFoundException::new);
     }
 
     public boolean existsKitchenName(String kitchenName, UUID ownerId) {

@@ -5,6 +5,7 @@ import capyeats.order.model.OrderStatus;
 import capyeats.order.model.PaymentMethod;
 import capyeats.order.model.PaymentStatus;
 import capyeats.order.repository.OrderRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -16,6 +17,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
+@Slf4j
 @Service
 public class OrderService {
 
@@ -54,7 +56,8 @@ public class OrderService {
         if (!order.getKitchen().getOwner().getId().equals(ownerId)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You are not the owner of this kitchen");
         }
-        boolean allowed = switch (order.getOrderStatus()) {
+        OrderStatus previousStatus = order.getOrderStatus();
+        boolean allowed = switch (previousStatus) {
             case CREATED -> status == OrderStatus.PREPARING || status == OrderStatus.CANCELED;
             case PREPARING -> status == OrderStatus.DELIVERED;
             default -> false;
@@ -67,6 +70,7 @@ public class OrderService {
         if (status == OrderStatus.DELIVERED && order.getPaymentMethod() == PaymentMethod.CASH_ON_DELIVERY) {
             order.setPaymentStatus(PaymentStatus.PAID);
         }
+        log.info("Changing order {} status from {} to {}", orderId, previousStatus, status);
     }
 
     public int getPreparingOrdersCountByKitchenId(UUID kitchenId) {

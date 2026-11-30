@@ -172,7 +172,6 @@ public class ProfileController {
         return "orders";
     }
 
-    //not used for now
     @GetMapping("/payments")
     public String payments() {
         return "redirect:/profile";

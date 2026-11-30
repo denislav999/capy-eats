@@ -377,6 +377,32 @@
     margin-bottom: 12px;
 }
 
+.admin-accounts {
+    display: grid;
+    gap: 12px;
+    list-style: none;
+}
+
+.admin-account {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 20px;
+    padding: 18px 24px;
+    overflow-wrap: anywhere;
+}
+
+.admin-account h2 {
+    font-size: 1.05rem;
+}
+
+.admin-account p,
+.admin-account > span {
+    color: var(--gray);
+    font-size: .9rem;
+}
+
 .btn-add {
     background: #fef5f2;
     border: none;
@@ -732,23 +758,6 @@
     font-size: 18px;
     font-weight: 700;
     color: var(--dark);
-}
-
-.reorder-btn {
-    background: var(--primary);
-    border: none;
-    border-radius: 10px;
-    padding: 10px 24px;
-    font-size: 14px;
-    font-weight: 700;
-    color: white;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.reorder-btn:hover {
-    background: var(--primary-dark);
-    transform: translateY(-1px);
 }
 
 /* Settings Styles */
