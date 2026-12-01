@@ -874,23 +874,6 @@
     border-color: var(--primary);
 }
 
-.danger-btn {
-    background: white;
-    border: 2px solid #dc3545;
-    border-radius: 10px;
-    padding: 12px 24px;
-    font-size: 15px;
-    font-weight: 700;
-    color: #dc3545;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.danger-btn:hover {
-    background: #dc3545;
-    color: white;
-}
-
 /* Responsive Design */
 @media (max-width: 1024px) {
     .profile-wrapper {
