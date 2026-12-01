@@ -3,12 +3,15 @@ package capyeats.kitchen.service;
 import capyeats.kitchen.exception.KitchenNotFoundException;
 import capyeats.kitchen.model.Kitchen;
 import capyeats.kitchen.repository.KitchenRepository;
+import capyeats.review.KitchenRatingSummary;
+import capyeats.review.ReviewsClient;
 import capyeats.user.model.User;
 import capyeats.user.model.UserRole;
 import capyeats.user.service.UserService;
 import capyeats.web.dto.KitchenOwnerRequest;
 import capyeats.web.dto.KitchenSettingsRequest;
 import capyeats.web.dto.RegisterUserRequest;
+import feign.FeignException;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
@@ -16,29 +19,33 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 
 @Service
 public class KitchenService {
-    public static final String FEATURED_KITCHENS_CACHE = "featuredKitchens";
+    public static final String KITCHEN_LISTING_CACHE = "kitchenListing";
 
     private static final String KITCHEN_OWNER_ROLE = "KITCHEN_OWNER";
 
     private final UserService userService;
     private final KitchenRepository kitchenRepository;
+    private final ReviewsClient reviewsClient;
 
-    public KitchenService(UserService userService, KitchenRepository kitchenRepository) {
+    public KitchenService(UserService userService, KitchenRepository kitchenRepository, ReviewsClient reviewsClient) {
         this.userService = userService;
         this.kitchenRepository = kitchenRepository;
+        this.reviewsClient = reviewsClient;
     }
 
     @Transactional
-    @CacheEvict(cacheNames = FEATURED_KITCHENS_CACHE, allEntries = true)
+    @CacheEvict(cacheNames = KITCHEN_LISTING_CACHE, allEntries = true)
     public void registerKitchenOwner(KitchenOwnerRequest kitchenOwnerRequest) {
 
         RegisterUserRequest registerUserRequest = new RegisterUserRequest();
@@ -78,7 +85,7 @@ public class KitchenService {
     }
 
     @Transactional
-    @CacheEvict(cacheNames = FEATURED_KITCHENS_CACHE, allEntries = true)
+    @CacheEvict(cacheNames = KITCHEN_LISTING_CACHE, allEntries = true)
     public void updateSettings(UUID ownerId, KitchenSettingsRequest request) {
         Kitchen kitchen = getKitchenByUserId(ownerId);
         String description = request.getDescription();
@@ -89,11 +96,30 @@ public class KitchenService {
         kitchen.setOpen(request.getOpen());
     }
 
-    @Cacheable(cacheNames = FEATURED_KITCHENS_CACHE, sync = true)
-    public List<KitchenCard> getNewestKitchens() {
-        return kitchenRepository.findTop6ByOrderByCreatedAtDesc().stream()
-                .map(kitchen -> new KitchenCard(kitchen.getId(), kitchen.getName(), kitchen.isOpen(),
-                        kitchen.getDeliveryTime(), kitchen.getDeliveryFee()))
+    @Cacheable(cacheNames = KITCHEN_LISTING_CACHE, sync = true)
+    public KitchenListing getKitchenListing() {
+        List<Kitchen> kitchens = kitchenRepository.findAll();
+        if (kitchens.isEmpty()) {
+            return new KitchenListing(List.of(), true);
+        }
+
+        try {
+            Map<UUID, KitchenRatingSummary> ratings = reviewsClient.getKitchenRatings().stream()
+                    .collect(Collectors.toMap(KitchenRatingSummary::kitchenId, Function.identity()));
+            return new KitchenListing(toKitchenCards(kitchens, ratings), true);
+        } catch (FeignException exception) {
+            return new KitchenListing(toKitchenCards(kitchens, Map.of()), false);
+        }
+    }
+
+    private List<KitchenCard> toKitchenCards(List<Kitchen> kitchens, Map<UUID, KitchenRatingSummary> ratings) {
+        return kitchens.stream()
+                .map(kitchen -> {
+                    KitchenRatingSummary rating = ratings.get(kitchen.getId());
+                    return new KitchenCard(kitchen.getId(), kitchen.getName(), kitchen.isOpen(),
+                            kitchen.getDeliveryTime(), kitchen.getDeliveryFee(), kitchen.getCreatedAt(),
+                            rating == null ? null : rating.averageRating(), rating == null ? 0 : rating.reviewCount());
+                })
                 .toList();
     }
 
@@ -103,6 +129,13 @@ public class KitchenService {
                 .collect(Collectors.toMap(Kitchen::getId, Kitchen::getName));
     }
 
-    public record KitchenCard(UUID id, String name, boolean open, Integer deliveryTime, BigDecimal deliveryFee) {
+    public record KitchenListing(List<KitchenCard> kitchens, boolean ratingsAvailable) {
+    }
+
+    public record KitchenCard(UUID id, String name, boolean open, Integer deliveryTime, BigDecimal deliveryFee,
+                              Instant createdAt, Double averageRating, long reviewCount) {
+        public boolean hasFreeDelivery() {
+            return deliveryFee == null || deliveryFee.signum() == 0;
+        }
     }
 }

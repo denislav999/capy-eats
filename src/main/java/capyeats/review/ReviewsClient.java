@@ -21,6 +21,9 @@ public interface ReviewsClient {
     @GetMapping("/kitchens/{kitchenId}/reviews")
     List<ReviewResponse> getReviewsForKitchen(@PathVariable("kitchenId") UUID kitchenId);
 
+    @GetMapping("/reviews/ratings")
+    List<KitchenRatingSummary> getKitchenRatings();
+
     @PostMapping(value = "/kitchens/{kitchenId}/reviews", consumes = MediaType.APPLICATION_JSON_VALUE)
     void createReview(@PathVariable("kitchenId") UUID kitchenId, @RequestBody CreateReviewRequest request);
 

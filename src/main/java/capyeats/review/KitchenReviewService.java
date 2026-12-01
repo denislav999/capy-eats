@@ -1,6 +1,8 @@
 package capyeats.review;
 
+import capyeats.kitchen.service.KitchenService;
 import capyeats.user.service.UserService;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -39,10 +41,12 @@ public class KitchenReviewService {
                 .toList();
     }
 
+    @CacheEvict(cacheNames = KitchenService.KITCHEN_LISTING_CACHE, allEntries = true)
     public void createReview(UUID kitchenId, UUID authorId, int rating, String comment) {
         reviewsClient.createReview(kitchenId, new ReviewsClient.CreateReviewRequest(authorId, rating, comment));
     }
 
+    @CacheEvict(cacheNames = KitchenService.KITCHEN_LISTING_CACHE, allEntries = true)
     public void deleteReviewByKitchen(UUID kitchenId, UUID reviewId) {
         reviewsClient.deleteReviewByKitchen(kitchenId, reviewId);
     }

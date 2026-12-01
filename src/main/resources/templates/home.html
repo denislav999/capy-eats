@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>capyEats - Order Food</title>
-    <link rel="stylesheet" href="/css/index.css">
-    <link rel="stylesheet" href="/css/home.css">
+    <link rel="stylesheet" th:href="@{/css/index.css}">
+    <link rel="stylesheet" th:href="@{/css/home.css}">
 </head>
 <body>
 <header th:replace="~{fragments/fragments :: customer-header(false)}"></header>
@@ -18,11 +18,26 @@
     </section>
 
     <div class="container">
-        <section class="kitchens-section">
-            <h2 class="section-title">Featured ghost kitchens</h2>
-            <p th:if="${#lists.isEmpty(newestKitchens)}">No kitchens are listed yet.</p>
-            <div class="kitchens-grid" th:unless="${#lists.isEmpty(newestKitchens)}">
-                <a class="kitchen-card kitchen-card-link" th:each="kitchen : ${newestKitchens}"
+        <section class="kitchens-section" aria-labelledby="kitchens-title">
+            <h2 class="section-title" id="kitchens-title"
+                th:text="${sort == 'free-delivery' ? 'Kitchens with Free Delivery' : 'All Kitchens'}">All Kitchens</h2>
+            <nav class="filters-bar" aria-label="Browse kitchens">
+                <a class="filter-btn" th:href="@{/home(sort='top-rated')}"
+                   th:attr="aria-current=${sort == 'top-rated' ? 'page' : null}">Top Rated</a>
+                <a class="filter-btn" th:href="@{/home(sort='free-delivery')}"
+                   th:attr="aria-current=${sort == 'free-delivery' ? 'page' : null}">Free Delivery</a>
+                <a class="filter-btn" th:href="@{/home(sort='newest')}"
+                   th:attr="aria-current=${sort == 'newest' ? 'page' : null}">Newest</a>
+            </nav>
+            <p class="kitchen-sort-note" th:if="${sort == 'top-rated' and !ratingsAvailable}">
+                Ratings are temporarily unavailable. Showing the newest kitchens first.
+            </p>
+            <p th:if="${#lists.isEmpty(kitchens)}"
+               th:text="${sort == 'free-delivery' ? 'No kitchens offer free delivery yet.' : 'No kitchens are listed yet.'}">
+                No kitchens are listed yet.
+            </p>
+            <div class="kitchens-grid" th:unless="${#lists.isEmpty(kitchens)}">
+                <a class="kitchen-card kitchen-card-link" th:each="kitchen : ${kitchens}"
                    th:href="@{/kitchens/{id}(id=${kitchen.id})}">
                     <div class="kitchen-image">
                         <img th:src="@{/img/default-kitchen-avatar.png}" width="350" height="200" alt="">
@@ -31,10 +46,19 @@
                     </div>
                     <div class="kitchen-info">
                         <h3 class="kitchen-name" th:text="${kitchen.name}">Kitchen name</h3>
+                        <div class="kitchen-meta" th:if="${ratingsAvailable}">
+                            <span class="rating" th:if="${kitchen.averageRating != null}">
+                                <span class="star" aria-hidden="true">★</span>
+                                <span th:text="|${#numbers.formatDecimal(kitchen.averageRating, 1, 1)} out of 5|"></span>
+                            </span>
+                            <span th:if="${kitchen.averageRating == null}">Unrated</span>
+                            <span th:if="${kitchen.reviewCount > 0}"
+                                  th:text="|${kitchen.reviewCount} ${kitchen.reviewCount == 1 ? 'review' : 'reviews'}|"></span>
+                        </div>
                         <div class="kitchen-tags">
                             <span class="tag" th:text="${kitchen.open ? 'Open for orders' : 'Paused'}"></span>
-                            <span class="tag" th:if="${kitchen.deliveryFee != null}"
-                                  th:text="${kitchen.deliveryFee.signum() == 0 ? 'Free delivery' : '€' + #numbers.formatDecimal(kitchen.deliveryFee, 1, 2) + ' delivery'}"></span>
+                            <span class="tag"
+                                  th:text="${kitchen.hasFreeDelivery() ? 'Free delivery' : '€' + #numbers.formatDecimal(kitchen.deliveryFee, 1, 2) + ' delivery'}"></span>
                         </div>
                     </div>
                 </a>

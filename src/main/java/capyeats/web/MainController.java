@@ -4,6 +4,7 @@ import capyeats.cart.model.Cart;
 import capyeats.cart.service.CartService;
 import capyeats.kitchen.model.Kitchen;
 import capyeats.kitchen.service.KitchenService;
+import capyeats.kitchen.service.KitchenSort;
 import capyeats.menu.model.MenuItem;
 import capyeats.menu.service.MenuItemService;
 import capyeats.review.KitchenReviewService;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.UUID;
@@ -39,8 +41,12 @@ public class MainController {
     }
 
     @GetMapping("/home")
-    public String home(Model model) {
-        model.addAttribute("newestKitchens", kitchenService.getNewestKitchens());
+    public String home(@RequestParam(name = "sort", defaultValue = "top-rated") String sort, Model model) {
+        KitchenSort selectedSort = KitchenSort.fromParam(sort);
+        var listing = kitchenService.getKitchenListing();
+        model.addAttribute("kitchens", selectedSort.order(listing.kitchens()));
+        model.addAttribute("sort", selectedSort.slug());
+        model.addAttribute("ratingsAvailable", listing.ratingsAvailable());
         return "home";
     }
 

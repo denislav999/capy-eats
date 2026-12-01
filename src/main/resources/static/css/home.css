@@ -224,10 +224,12 @@
     font-weight: 700;
     color: var(--dark);
     margin-bottom: 8px;
+    overflow-wrap: anywhere;
 }
 
 .kitchen-meta {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 12px;
     margin-bottom: 8px;
@@ -270,19 +272,14 @@
 /* Filters Bar */
 .filters-bar {
     display: flex;
-    gap: 12px;
+    flex-wrap: wrap;
+    gap: 8px 12px;
     margin-bottom: 32px;
-    overflow-x: auto;
-    padding-bottom: 8px;
 }
 
-.filters-bar::-webkit-scrollbar {
-    height: 4px;
-}
-
-.filters-bar::-webkit-scrollbar-thumb {
-    background: var(--light-gray);
-    border-radius: 4px;
+.kitchen-sort-note {
+    margin-bottom: 16px;
+    color: var(--gray);
 }
 
 .filter-btn {
@@ -294,6 +291,7 @@
     font-weight: 600;
     color: var(--gray);
     cursor: pointer;
+    text-decoration: none;
     transition: all 0.2s ease;
     white-space: nowrap;
 }
@@ -303,9 +301,15 @@
     color: var(--dark);
 }
 
-.filter-btn.active {
-    background: var(--primary);
+.filter-btn[aria-current="page"] {
+    background: #953710;
     color: var(--white);
+}
+
+.filter-btn:focus-visible,
+.kitchen-card-link:focus-visible {
+    outline: 2px solid #953710;
+    outline-offset: 3px;
 }
 
 /* Responsive Design */

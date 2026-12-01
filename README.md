@@ -29,7 +29,7 @@ The main app serves the Thymeleaf pages, handles authentication, and owns kitche
 
 The main app uses Feign to create, read, edit, and delete reviews over the reviews service's REST API. It resolves the author's current username and the kitchen's current name from its own database. Checkout uses cash on delivery.
 
-The main app shares one featured-kitchen cache across Home requests. Kitchen registration and settings changes invalidate the cache after commit, and a fixed-delay job warms it every five minutes. A cron job runs daily at 03:00 Sofia time and cancels New orders more than 24 hours old. Configure the jobs with `kitchens.featured.refresh-delay` and `orders.stale-cancellation.cron`.
+Home shows all kitchens by default in Top Rated order, using average ratings from the reviews service. Newest also shows all kitchens, and Free Delivery shows kitchens with an unset or zero delivery fee, matching checkout. The main app shares one kitchen listing cache across Home requests. Kitchen registration, settings changes, and successful review changes invalidate it, and a fixed-delay job refreshes it every five minutes. A cron job runs daily at 03:00 Sofia time and cancels New orders more than 24 hours old. Configure the jobs with `kitchens.featured.refresh-delay` and `orders.stale-cancellation.cron`.
 
 ## Run locally
 
