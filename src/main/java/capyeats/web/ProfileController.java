@@ -14,12 +14,14 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.propertyeditors.StringTrimmerEditor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -41,6 +43,11 @@ public class ProfileController {
         this.profileReviewService = profileReviewService;
         this.addressService = addressService;
         this.userService = userService;
+    }
+
+    @InitBinder("profileUpdateRequest")
+    void trimUsername(WebDataBinder binder) {
+        binder.registerCustomEditor(String.class, "username", new StringTrimmerEditor(false));
     }
 
     @GetMapping

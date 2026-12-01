@@ -8,10 +8,13 @@ import capyeats.web.dto.LoginRequest;
 import capyeats.web.dto.RegisterUserRequest;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.propertyeditors.StringTrimmerEditor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -26,6 +29,11 @@ public class SignInController {
     public SignInController(UserService userService, KitchenService kitchenService) {
         this.userService = userService;
         this.kitchenService = kitchenService;
+    }
+
+    @InitBinder({"registerRequest", "kitchenOwnerRequest"})
+    void trimUsername(WebDataBinder binder) {
+        binder.registerCustomEditor(String.class, "username", new StringTrimmerEditor(false));
     }
      
     @GetMapping("/login")
@@ -43,7 +51,7 @@ public class SignInController {
     @PostMapping("/signup")
     public String signUp(@Valid @ModelAttribute("registerRequest")RegisterUserRequest registerUserRequest, BindingResult bindingResult, RedirectAttributes redirectAttributes){
 
-        if (userService.userExists(registerUserRequest.getUsername())) {
+        if (!bindingResult.hasFieldErrors("username") && userService.userExists(registerUserRequest.getUsername())) {
             bindingResult.rejectValue("username", "error.userExists", "Username already exists");
         }
 
@@ -69,7 +77,7 @@ public class SignInController {
 
     @PostMapping("/signup-kitchen")
     public String signUpKitchenOwner(@Valid @ModelAttribute("kitchenOwnerRequest") KitchenOwnerRequest kitchenOwnerRequest, BindingResult bindingResult) {
-        if (userService.userExists(kitchenOwnerRequest.getUsername())) {
+        if (!bindingResult.hasFieldErrors("username") && userService.userExists(kitchenOwnerRequest.getUsername())) {
             bindingResult.rejectValue("username", "error.userExists", "Username already exists");
         }
 

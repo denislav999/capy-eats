@@ -6,8 +6,10 @@ import capyeats.user.model.User;
 import capyeats.user.repository.UserRepository;
 import capyeats.web.dto.AddressRequest;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -51,7 +53,7 @@ public class AddressService {
 
     private Address findOwnedAddress(UUID userId, UUID addressId) {
         return addressRepository.findByIdAndUser_Id(addressId, userId)
-                .orElseThrow(() -> new IllegalArgumentException("Address not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Address not found"));
     }
 
     public AddressRequest getAddressForEdit(UUID userId, UUID addressId) {

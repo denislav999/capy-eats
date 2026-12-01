@@ -34,7 +34,7 @@ public class UserService implements UserDetailsService {
     }
 
     public boolean userExists(String username) {
-        return this.userRepository.findByUsername(username).isPresent();
+        return username != null && userRepository.findByUsername(username.trim()).isPresent();
     }
 
     public boolean emailExists(String email) {
@@ -42,14 +42,15 @@ public class UserService implements UserDetailsService {
     }
 
     public User register(RegisterUserRequest registerUserRequest, UserRole role) {
-        Optional<User> optionalUser = userRepository.findByUsername(registerUserRequest.getUsername());
+        String username = registerUserRequest.getUsername().trim();
+        Optional<User> optionalUser = userRepository.findByUsername(username);
 
         if (optionalUser.isPresent()) {
-            throw new RuntimeException(String.format("Username %s already exists", registerUserRequest.getUsername()));
+            throw new RuntimeException(String.format("Username %s already exists", username));
         }
 
         User user = User.builder()
-                .username(registerUserRequest.getUsername())
+                .username(username)
                 .profilePicture(DEFAULT_PROFILE_PICTURE)
                 .email(registerUserRequest.getEmail())
                 .password(passwordEncoder.encode(registerUserRequest.getPassword()))
@@ -81,7 +82,7 @@ public class UserService implements UserDetailsService {
     }
 
     public boolean isUsernameAvailable(String username, UUID userId) {
-        return userRepository.findByUsername(username)
+        return userRepository.findByUsername(username.trim())
                 .map(user -> user.getId().equals(userId))
                 .orElse(true);
     }
@@ -98,7 +99,7 @@ public class UserService implements UserDetailsService {
         if (user == null) {
             return;
         }
-        user.setUsername(request.getUsername());
+        user.setUsername(request.getUsername().trim());
         user.setEmail(request.getEmail());
         user.setPhoneNumber(request.getPhoneNumber());
         user.setFullName(request.getFullName());
