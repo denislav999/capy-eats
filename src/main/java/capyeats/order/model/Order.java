@@ -4,6 +4,9 @@ import capyeats.common.BaseEntity;
 import capyeats.kitchen.model.Kitchen;
 import capyeats.user.model.User;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.*;
 
 import java.math.BigDecimal;
@@ -27,9 +30,13 @@ public class Order extends BaseEntity {
     @OneToMany(mappedBy="order")
     private Set<OrderItem> orderItems;
 
+    @NotNull
+    @PositiveOrZero
     @Column(nullable = false)
     private BigDecimal totalPrice;
 
+    @PositiveOrZero
+    @Digits(integer = 4, fraction = 2)
     @Column(precision = 6, scale = 2)
     private BigDecimal deliveryFee;
 
@@ -39,9 +46,11 @@ public class Order extends BaseEntity {
     @Enumerated(EnumType.STRING)
     private PaymentMethod paymentMethod;
 
+    @NotNull
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private OrderStatus orderStatus;
+    @NotNull
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private PaymentStatus paymentStatus;
