@@ -81,6 +81,10 @@ Home shows all kitchens by default in Top Rated order, using average ratings fro
 
 For a clean evaluation run, use a fresh schema. An older development schema may still have a MySQL `order_status` enum that predates `DELIVERED`.
 
+## Tests and coverage
+
+Run `mvn test` from the main app project. The integration and HTTP tests use an in-memory H2 database and require no MySQL credentials. Maven also generates a JaCoCo coverage report.
+
 ## Demo walkthrough
 
 1. **Kitchen owner.** Register at `/signup-kitchen`, sign in, and open **Kitchen Settings**. Set a delivery time and fee, then enable **Accept orders**. In **Menu**, add a dish and edit its name or price. Add and delete a second dish to demonstrate menu CRUD.
